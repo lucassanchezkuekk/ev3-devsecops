@@ -19,7 +19,7 @@ pipeline {
         stage('Analyze') {
             steps {
                 echo 'Analisis estatico con SonarQube...'
-                sh '$SCANNER_HOME/bin/sonar-scanner -Dsonar.projectKey=flask-app -Dsonar.sources=. -Dsonar.host.url=http://sonarqube:9000 -Dsonar.token=squ_734b0883e6c1e9bbadd15bc6793ba9c0ea2ae38a'
+                sh '$SCANNER_HOME/bin/sonar-scanner -Dsonar.projectKey=flask-app -Dsonar.sources=. -Dsonar.host.url=http://sonarqube:9000 -Dsonar.login=admin -Dsonar.password=admin'
                 echo 'Analisis de dependencias con OWASP Dependency-Check...'
                 dependencyCheck additionalArguments: '--scan . --format HTML --format JSON --out reports', odcInstallation: 'Dependency-Check'
                 dependencyCheckPublisher pattern: 'reports/dependency-check-report.xml'
