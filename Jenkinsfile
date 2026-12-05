@@ -20,7 +20,7 @@ pipeline {
             steps {
                 echo 'Analisis estatico con SonarQube...'
                 withSonarQubeEnv('SonarQube') {
-                    sh "${SCANNER_HOME}/bin/sonar-scanner -Dsonar.projectKey=flask-app -Dsonar.sources=."
+                    sh "${SCANNER_HOME}/bin/sonar-scanner -Dsonar.projectKey=flask-app -Dsonar.sources=. -Dsonar.token=${SONAR_AUTH_TOKEN}"
                 }
                 echo 'Analisis de dependencias con OWASP Dependency-Check...'
                 dependencyCheck additionalArguments: '--scan . --format HTML --format JSON --out reports', odcInstallation: 'Dependency-Check'
