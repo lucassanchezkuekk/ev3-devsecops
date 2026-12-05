@@ -1,7 +1,7 @@
 pipeline {
     agent any
     environment {
-        SONAR_HOST_URL = 'http://sonarqube:9000'
+        SCANNER_HOME = tool 'SonarQube Scanner'
     }
     stages {
         stage('Build') {
@@ -20,25 +20,26 @@ pipeline {
             steps {
                 echo 'Analisis estatico con SonarQube...'
                 withSonarQubeEnv('SonarQube') {
-                    sh 'sonar-scanner -Dsonar.projectKey=flask-app -Dsonar.sources=.'
+                    sh "${SCANNER_HOME}/bin/sonar-scanner -Dsonar.projectKey=flask-app -Dsonar.sources=."
                 }
+                echo 'Analisis de dependencias con OWASP Dependency-Check...'
+                dependencyCheck additionalArguments: '--scan . --format HTML --format JSON --out reports', odcInstallation: 'Dependency-Check'
+                dependencyCheckPublisher pattern: 'reports/dependency-check-report.xml'
             }
         }
         stage('Deploy') {
             steps {
-                echo 'Desplegando app en puerto 5050...'
-                sh 'docker rm -f flask-app-test || true'
-                sh 'docker run -d --name flask-app-test -p 5050:5000 flask-app'
+                echo 'Desplegando aplicacion Flask en puerto 5050...'
+                sh 'docker rm -f flask-app || true'
+                sh 'docker run -d --name flask-app -p 5050:5000 flask-app'
             }
         }
         stage('Security Test') {
             steps {
-                echo 'Ejecutando OWASP Dependency-Check (v12.x.x)...'
-                dependencyCheck additionalArguments: '--scan ./ --format HTML --format XML', odcInstallation: 'Dependency-Check'
-                dependencyCheckPublisher pattern: 'dependency-check-report.xml'
-                
-                echo 'Ejecutando OWASP ZAP...'
-                sh 'docker run --rm --network="host" -v $(pwd):/zap/wrk/:rw ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:5050/hello?name=TEST -r zap-report.html || true'
+                echo 'Ejecutando analisis dinamico OWASP ZAP...'
+                sh 'mkdir -p reports && chmod 777 reports'
+                sh 'sleep 5'
+                sh 'docker run --rm --network host -v $(pwd)/reports:/zap/wrk/:rw ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:5050 -r zap-report.html || true'
             }
         }
     }
