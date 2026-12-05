@@ -1,4 +1,4 @@
-﻿pipeline {
+pipeline {
     agent any
     environment {
         SONAR_HOST_URL = 'http://sonarqube:9000'
