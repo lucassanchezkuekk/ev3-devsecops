@@ -16,7 +16,7 @@ pipeline {
         }
         stage('Analyze') {
             steps {
-                sh "$SCANNER_HOME/bin/sonar-scanner -Dsonar.projectKey=flask-app -Dsonar.sources=. -Dsonar.host.url=http://sonarqube:9000 -Dsonar.login="
+                sh "$SCANNER_HOME/bin/sonar-scanner -Dsonar.projectKey=flask-app -Dsonar.sources=. -Dsonar.host.url=http://sonarqube:9000 -Dsonar.login=sqa_01ad9ae88dc7b7fff1500317c4814e28dc89a85d"
                 dependencyCheck additionalArguments: '--scan . --format HTML --format JSON --out reports', odcInstallation: 'Dependency-Check'
                 dependencyCheckPublisher pattern: 'reports/dependency-check-report.xml'
             }
